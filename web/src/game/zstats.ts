@@ -772,7 +772,8 @@ export async function readyPurchase(g: Game, m: number, item: number): Promise<b
 export async function pickItem(g: Game, first: number, m: number, mode: number): Promise<number> {
   const t = g.text;
   if (g.options.input === 'controller') return pickFromMenu(g, m, mode);
-  const counts = mode === 0x52 ? armCounts(g) : useCounts(g);
+  const count = (): number[] | Uint8Array => (mode === 0x52 ? armCounts(g) : useCounts(g));
+  let counts: number[] | Uint8Array;
   const n = mode === 0x52 ? 0x30 : USE_ITEMS;
   const ord = mode === 0x52 ? undefined : itemOrder(g);
   const armNames = shortArmNames(g);
@@ -783,6 +784,10 @@ export async function pickItem(g: Game, first: number, m: number, mode: number):
   let row = 1;
   let picked = 0;
   while (!done) {
+    // Counted afresh each time the list is drawn (this fork's fix): an armament put away goes back to the pack, and
+    // with none there before, counts kept from the list's opening would drop it from the list until Ready was opened
+    // again.
+    counts = count();
     t.select(1);
     t.moveTo(1, 1);
     let rows = 0;
