@@ -128,6 +128,11 @@ export interface Options {
    * has the list.
    */
   talkMenu: boolean;
+  /**
+   * Party in line (this fork's): in a settlement, the Enhanced interface's party drawn as its leader and up to three
+   * after it on the squares it came through (world.ts partyOnFoot). Off, the leader alone, as 1988 drew the party.
+   */
+  partyLine: boolean;
 }
 
 export type Dialog = 'play' | 'log';
@@ -387,6 +392,7 @@ export const DEFAULTS: Options = {
   smoothMotion: true,
   quickFights: false,
   talkMenu: true,
+  partyLine: false,
 };
 
 /** What settings kept by an earlier build may carry besides the Options they became. */
@@ -463,6 +469,7 @@ export function normaliseOptions(from: Saved): Partial<Options> {
   if (saved.smoothMotion !== undefined && typeof saved.smoothMotion !== 'boolean') delete saved.smoothMotion;
   if (saved.quickFights !== undefined && typeof saved.quickFights !== 'boolean') delete saved.quickFights;
   if (saved.talkMenu !== undefined && typeof saved.talkMenu !== 'boolean') delete saved.talkMenu;
+  if (saved.partyLine !== undefined && typeof saved.partyLine !== 'boolean') delete saved.partyLine;
   // Settings from when one Scanlines served both looks: a player already in the PC (1988) look keeps what they
   // see; the rest find them on there the first time they switch.
   if (saved.pcScanlines === undefined && saved.tileSet === 'original') saved.pcScanlines = saved.scanlines ?? DEFAULTS.scanlines;

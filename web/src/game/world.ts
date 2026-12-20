@@ -706,7 +706,8 @@ function partyOnFoot(g: Game): 'grid' | 'line' | 'one' | null {
   // Out in the world the party is one figure, its leader (the first member alive), walking; or, with PARTY_GRID, the
   // first four in a grid of two by two (the ultima3 port's). Every other set shows the Avatar, as its computer did.
   if (s.mapId === 0) return g.options.tiles !== 'modern-pc' ? null : PARTY_GRID ? 'grid' : 'one';
-  if (g.inTown) return 'line';
+  // (The line, the Party in line setting's - this fork's: off, the leader alone, as out in the world.)
+  if (g.inTown) return g.options.partyLine ? 'line' : 'one';
   return null;
 }
 

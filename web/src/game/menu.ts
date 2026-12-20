@@ -1258,6 +1258,13 @@ export function appearanceLines(g: GameCore): Setting[] {
       act: () => void (o.statusLetters = !o.statusLetters),
     },
     {
+      // The party's line in a settlement (settings.ts partyLine, this fork's): the Standard look's alone.
+      label: `Party in line: ${onOff(o.partyLine)}`,
+      note: 'In towns, party members walk behind the leader. Off, the leader alone, as in 1988.',
+      enabled: o.tileSet === 'standard',
+      act: () => void (o.partyLine = !o.partyLine),
+    },
+    {
       // The lettering's font (screen.ts setFont), whatever the UX: SixtyFour, Legible, Dyslexic or DOS.
       label: `Font: ${FONT_NAMES[o.font]}`,
       note: settingWords().font?.[o.font] ?? FONT_NOTES[o.font],
