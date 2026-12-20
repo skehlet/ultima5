@@ -160,6 +160,7 @@ describe("a merchant's words with the Dialog setting's Play", () => {
       let out = 0;
       fly(g, p, [() => (waitsForKey(g) ? K.Space : (answers.shift() ?? [0x4e, K.Escape, K.Space][out++ % 3]))], 80);
       g.options.input = 'letters'; // (which fly sets to the controller)
+      g.options.talkMenu = false; // typed, as the original: no lists
       await merchant(g, 0x81 + kind).catch((e: unknown) => {
         if (!(e instanceof Landed)) throw e;
       });

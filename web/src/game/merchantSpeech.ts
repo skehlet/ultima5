@@ -453,6 +453,13 @@ export function logOnly(g: Game, print: () => void): void {
   const was = g.text.current;
   // (What was held before it the log's, before the list.)
   if (!v.quoted) giveLog(g, v);
+  // The list's first line a line of its own in what was said, though the box still holds a word of the words before
+  // it ("We sell:" with the Dialog setting's Play): else it would run on from them, and its first ware not be read for
+  // the menu (input.ts letteredChoices).
+  if (!g.said.endsWith('\n')) {
+    g.said += '\n';
+    g.saidSince += '\n';
+  }
   v.logOnly++;
   if (g.options.input === 'controller') v.hidden = '';
   g.text.select(LOG);
