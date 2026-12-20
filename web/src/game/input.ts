@@ -16,6 +16,7 @@ import { Game } from './game.ts';
 import { K, LOST_FOCUS, Pad, TURN_LEFT, TURN_RIGHT } from './io.ts';
 import { Status } from './save.ts';
 import { warmAhead } from './world.ts';
+import { merchantSpeaking } from './merchantSpeech.ts';
 
 export const upper = (c: number): number => (c >= 0x61 && c <= 0x7a ? c - 0x20 : c);
 
@@ -323,11 +324,18 @@ export function letteredChoices(g: Game): { letter: number; label: string }[] {
  * healer's own name). Backing out is Space, which every such prompt
  * takes for leaving.
  */
+/**
+ * Classic input with the Talk menu (this fork's): in a conversation or at a shop, the questions a controller is asked
+ * from boxes - yes or no, a ware's letter, a choice named in words - asked from them too, their letters still typed.
+ */
+export const talkLists = (g: Game): boolean =>
+  g.options.input === 'letters' && g.options.talkMenu && typed.length === 0 && (g.recording !== null || merchantSpeaking(g));
+
 export async function getLetter(g: Game, letters: number[], labels?: string[]): Promise<number> {
-  if (g.options.input !== 'controller') return getChar(g);
+  if (g.options.input !== 'controller' && !talkLists(g)) return getChar(g);
   if (labels) {
     const { ask } = await import('./menu.ts');
-    const at = await ask(g, 'Choose', labels);
+    const at = await ask(g, 'Choose', labels, 0, letters);
     if (at >= 0) g.lastPick = { letter: letters[at], label: labels[at] };
     return at < 0 ? K.Space : letters[at];
   }
@@ -346,6 +354,8 @@ export async function getLetter(g: Game, letters: number[], labels?: string[]): 
     g,
     'Choose',
     items.map((it) => it.label),
+    0,
+    letters,
   );
   if (at >= 0) g.lastPick = { letter: letters[at], label: items[at].label };
   return at < 0 ? K.Space : letters[at];
@@ -379,11 +389,13 @@ export async function getChar(g: Game, idle?: () => void, literal = false, lette
       g,
       'Choose',
       list.map((c) => c.label),
+      0,
+      list.map((c) => c.letter),
     );
     if (at >= 0) g.lastPick = { letter: list[at].letter, label: list[at].label };
     return at < 0 ? K.Space : list[at].letter;
   };
-  const offers = g.options.input === 'controller' && list.length >= 2;
+  const offers = (g.options.input === 'controller' || talkLists(g)) && list.length >= 2;
   if (offers) return offer();
   for (;;) {
     const k = await rawKey(g, idle, literal);
@@ -424,7 +436,7 @@ export async function upOrDown(g: Game): Promise<number> {
 
 /** GetChar at a yes-or-no question: a controller's A is Yes, B No. */
 export async function getCharYN(g: Game): Promise<number> {
-  if (g.options.input === 'controller' && typed.length === 0) {
+  if ((g.options.input === 'controller' || talkLists(g)) && typed.length === 0) {
     // A question is a box with its two answers in it, not a wait for a button the player must know of: Yes, No,
     // and B for No. (Y and N still answer it from a keyboard.)
     const { askYesNo } = await import('./menu.ts');

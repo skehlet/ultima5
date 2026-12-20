@@ -315,11 +315,12 @@ function row(g: GameCore, y: number, item: Item | undefined, chosen: boolean, le
  * A question with a few answers, in a box over the map; the view is put
  * back when it is answered. The index chosen, or -1 for B.
  */
-export async function ask(g: GameCore, title: string, labels: string[], start = 0): Promise<number> {
+export async function ask(g: GameCore, title: string, labels: string[], start = 0, keys?: number[]): Promise<number> {
   const at = await choose(
     g,
     title,
-    labels.map((label) => ({ label })),
+    // (`keys`, a letter for each line, typed to pick it in Classic input: a shop's wares by their letters, this fork's.)
+    labels.map((label, i) => (keys?.[i] === undefined ? { label } : { label, key: keys[i] })),
     start,
     true,
   );
@@ -1384,7 +1385,7 @@ export function gameplayLines(g: GameCore): Setting[] {
           {
             // Talk menu (settings.ts talkMenu): Controller input always has the list, so it is Classic's alone.
             label: `Talk menu: ${onOff(o.input === 'controller' || o.talkMenu)}`,
-            note: 'Classic: ask from a list of the topics heard, or type a word. Off, every word is typed.',
+            note: 'Classic: talk and shops answered from lists, as with a controller. Off, all typed.',
             enabled: o.input === 'letters',
             act: () => void (o.talkMenu = !o.talkMenu),
           },
