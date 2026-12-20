@@ -122,6 +122,12 @@ export interface Options {
    * (combat.ts blessings).
    */
   quickFights: boolean;
+  /**
+   * Talk menu (this fork's): in Classic input, a townsman's words are asked from the Say list of topics heard - the
+   * Controller's - with a line to type a word instead. Off, every word is typed, as in 1988. Controller input always
+   * has the list.
+   */
+  talkMenu: boolean;
 }
 
 export type Dialog = 'play' | 'log';
@@ -380,6 +386,7 @@ export const DEFAULTS: Options = {
   maxInput: 'medium',
   smoothMotion: true,
   quickFights: false,
+  talkMenu: true,
 };
 
 /** What settings kept by an earlier build may carry besides the Options they became. */
@@ -455,6 +462,7 @@ export function normaliseOptions(from: Saved): Partial<Options> {
   if (saved.maxInput !== undefined && !INPUT_PACE_NAMES.includes(saved.maxInput)) delete saved.maxInput;
   if (saved.smoothMotion !== undefined && typeof saved.smoothMotion !== 'boolean') delete saved.smoothMotion;
   if (saved.quickFights !== undefined && typeof saved.quickFights !== 'boolean') delete saved.quickFights;
+  if (saved.talkMenu !== undefined && typeof saved.talkMenu !== 'boolean') delete saved.talkMenu;
   // Settings from when one Scanlines served both looks: a player already in the PC (1988) look keeps what they
   // see; the rest find them on there the first time they switch.
   if (saved.pcScanlines === undefined && saved.tileSet === 'original') saved.pcScanlines = saved.scanlines ?? DEFAULTS.scanlines;

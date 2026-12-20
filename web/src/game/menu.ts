@@ -1381,6 +1381,13 @@ export function gameplayLines(g: GameCore): Setting[] {
             enabled: o.input === 'controller',
             act: () => void (o.keyboard = KEYBOARDS[(KEYBOARDS.indexOf(o.keyboard) + 1) % KEYBOARDS.length]),
           },
+          {
+            // Talk menu (settings.ts talkMenu): Controller input always has the list, so it is Classic's alone.
+            label: `Talk menu: ${onOff(o.input === 'controller' || o.talkMenu)}`,
+            note: 'Classic: ask from a list of the topics heard, or type a word. Off, every word is typed.',
+            enabled: o.input === 'letters',
+            act: () => void (o.talkMenu = !o.talkMenu),
+          },
         ]
       : []),
     {

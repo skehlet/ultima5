@@ -508,14 +508,17 @@ async function readWords(k: Talk): Promise<void> {
 /** What the party says: typed, or chosen from the talk's menus. */
 async function partyWords(k: Talk): Promise<void> {
   const { g, t } = k;
-  if (g.options.input !== 'controller') {
+  const pad = g.options.input === 'controller';
+  // Classic input types its words - but with the Talk menu (this fork's), asks from the Say list, typing only what it
+  // chooses to (a word from a guide), a name asked for, and a question's answer.
+  if (!pad && (!g.options.talkMenu || k.naming || t.responding !== 0)) {
     t.typed = await getString(g, 0xf);
     return;
   }
   // What has been said so far in this conversation is learnt before the choice is offered, so that a word a
   // townsman has just let fall can be asked about while still standing before them.
   g.words.learn(g, g.recording ?? '');
-  const { answerMenu, sayMenu } = await import('./talkMenus.ts');
+  const { answerMenu, sayMenu, TYPE_WORD } = await import('./talkMenus.ts');
   t.echo = null;
   // Asked a question, the player answers it: yes, no, or a word the question is listening for that they have heard
   // somewhere. Asked their name, they give it. Otherwise it is their turn to ask.
@@ -530,7 +533,13 @@ async function partyWords(k: Talk): Promise<void> {
       t.tried.set(t.label, tried);
       t.typed = await answerMenu(g, expected, undefined, { tried });
     } else t.typed = await answerMenu(g, expected, undefined, undefined, asksAgain(k));
-  } else t.typed = await sayMenu(g, keywordsOf(k), t.own);
+  } else t.typed = await sayMenu(g, keywordsOf(k), t.own, !pad);
+  // Classic's Type a word line: typed at the prompt, as in 1988, and echoed as typed.
+  if (t.typed === TYPE_WORD) {
+    t.echo = null;
+    t.typed = await getString(g, 0xf);
+    return;
+  }
   // In the log, what was said - or with the Dialog setting's Play, the menu's label for it, as the menu showed it
   // (":Busboy", not the word said, "busboy"; the port's). The townsman is told the word either way.
   if (t.typed !== '\x1b') g.print(speech.speechOn(g) && t.echo !== null ? t.echo : t.typed);

@@ -26,7 +26,10 @@ import { type Item, type TalkRows, choose, chooseTwoColumns } from './menu.ts';
  *
  * Returns what to say; 'BYE' takes leave.
  */
-export async function sayMenu(g: Game, keywords: Keyword[], own?: ReadonlySet<string>): Promise<string> {
+/** What sayMenu returns for its Type a word line (Classic input with the Talk menu): the word is typed instead. */
+export const TYPE_WORD = '\0type';
+
+export async function sayMenu(g: Game, keywords: Keyword[], own?: ReadonlySet<string>, typed = false): Promise<string> {
   const s = g.s;
   const npc = g.talk.npc;
   type Say = { item: Item; word: string; standard: boolean; mark: number | string };
@@ -84,8 +87,14 @@ export async function sayMenu(g: Game, keywords: Keyword[], own?: ReadonlySet<st
   const done = lines.every((l) => l.item.dim);
   const leave: Item = { label: 'Take leave' };
   const items = done ? [leave, ...lines.map((l) => l.item)] : [...lines.map((l) => l.item), leave];
+  // Classic input with the Talk menu (this fork's): a last line to type a word instead, as 1988 had every word typed.
+  if (typed) items.push({ label: 'Type a word...' });
   // Low in the view, framed as the townsman's words are above it: the party and they in sight between (speech.ts).
   const at = await choose(g, 'Say', items, 0, false, talkMenu(g));
+  if (typed && at === items.length - 1) {
+    g.talk.echo = null;
+    return TYPE_WORD;
+  }
   const line = at < 0 ? undefined : lines[done ? at - 1 : at];
   // The label chosen, for the log to echo as the menu showed it (talk.ts partyWords): backing out is Take leave.
   g.talk.echo = line ? line.item.label : leave.label;
