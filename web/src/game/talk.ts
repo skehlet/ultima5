@@ -505,13 +505,23 @@ async function readWords(k: Talk): Promise<void> {
   }
 }
 
+/**
+ * A question asked again until it is answered rightly, listening for a word the player has not heard: a riddle,
+ * offered to a controller among its answer's letters in other orders (talkMenus.ts answerMenu).
+ */
+function isRiddle(k: Talk): boolean {
+  if (k.naming || k.t.responding === 0) return false;
+  const unheard = answersOf(k).some((stub) => !/^(y|ye|yes|n|no)$/i.test(stub) && !k.g.words.forStub(stub));
+  return unheard && asksAgain(k);
+}
+
 /** What the party says: typed, or chosen from the talk's menus. */
 async function partyWords(k: Talk): Promise<void> {
   const { g, t } = k;
   const pad = g.options.input === 'controller';
-  // Classic input types its words - but with the Talk menu (this fork's), asks from the Say list, typing only what it
-  // chooses to (a word from a guide), a name asked for, and a question's answer.
-  if (!pad && (!g.options.talkMenu || k.naming || t.responding !== 0)) {
+  // Classic input types its words - but with the Talk menu (this fork's), asks and answers from the talk's lists,
+  // typing only what it chooses to (a word from a guide), and a riddle's answer, which the list would give away.
+  if (!pad && (!g.options.talkMenu || isRiddle(k))) {
     t.typed = await getString(g, 0xf);
     return;
   }
@@ -522,7 +532,7 @@ async function partyWords(k: Talk): Promise<void> {
   t.echo = null;
   // Asked a question, the player answers it: yes, no, or a word the question is listening for that they have heard
   // somewhere. Asked their name, they give it. Otherwise it is their turn to ask.
-  if (k.naming) t.typed = await answerMenu(g, [], g.s.members[0].name);
+  if (k.naming) t.typed = await answerMenu(g, [], g.s.members[0].name, undefined, false, !pad);
   else if (t.responding !== 0) {
     // A question that asks itself again on a wrong answer, and listens for something the player has not heard, is
     // a riddle: answered from a list of its answer's letters in other orders, or walked away from.
@@ -532,7 +542,7 @@ async function partyWords(k: Talk): Promise<void> {
       const tried = t.tried.get(t.label) ?? new Set<string>();
       t.tried.set(t.label, tried);
       t.typed = await answerMenu(g, expected, undefined, { tried });
-    } else t.typed = await answerMenu(g, expected, undefined, undefined, asksAgain(k));
+    } else t.typed = await answerMenu(g, expected, undefined, undefined, asksAgain(k), !pad);
   } else t.typed = await sayMenu(g, keywordsOf(k), t.own, !pad);
   // Classic's Type a word line: typed at the prompt, as in 1988, and echoed as typed.
   if (t.typed === TYPE_WORD) {

@@ -120,6 +120,7 @@ export async function answerMenu(
   own?: string,
   riddle?: { tried: Set<string> },
   again = false,
+  typed = false,
 ): Promise<string> {
   const yesNo = (stub: string): boolean => /^(y|ye|yes|n|no)$/i.test(stub);
   // (An answer that is no word - Sir Arbuthnot's "'Tis indeed an honor!", a reply that took its answer's place in his
@@ -170,6 +171,8 @@ export async function answerMenu(
   if (own) lines.push({ label: 'Say nothing', word: '' });
   if (open) lines.push({ label: 'I know not', word: knowNot(expected) });
   if (riddle || (open && again)) lines.push({ label: 'Take leave', word: LEAVE });
+  // Classic input with the Talk menu (this fork's): a last line to type the answer instead, as 1988 had it.
+  if (typed) lines.push({ label: 'Type a word...', word: TYPE_WORD });
   const at = await choose(
     g,
     'Answer',
@@ -178,6 +181,10 @@ export async function answerMenu(
     false,
     talkMenu(g),
   );
+  if (typed && at === lines.length - 1) {
+    g.talk.echo = null;
+    return TYPE_WORD;
+  }
   if (riddle) {
     if (at < 0) return LEAVE;
     riddle.tried.add(lines[at].word);
