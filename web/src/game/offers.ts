@@ -360,6 +360,19 @@ function everything(g: Game): Item[] {
   return list;
 }
 
+/**
+ * The command menu's Map - and in Classic input W, outside a fight, where 1988 had nothing (this fork's). No turn spent.
+ */
+export async function mapCommand(g: Game): Promise<number> {
+  if (dungeonViews(g) && g.options.dungeonView !== 'full') {
+    await peekAtLevel(g);
+    return 0;
+  }
+  await g.hooks.showMap?.(g.s.level === 0xff);
+  await restoreView(g);
+  return 0;
+}
+
 /** Whether the dungeon has two layouts to switch between (the Enhanced interface's): Change View's, and Map's look. */
 function dungeonViews(g: Game): boolean {
   return g.inDungeon && g.options.tileSet === 'standard';
@@ -544,13 +557,7 @@ export async function commandMenu(g: Game): Promise<number> {
       await restoreView(g);
       return 0;
     case 0x103:
-      if (dungeonViews(g) && g.options.dungeonView !== 'full') {
-        await peekAtLevel(g);
-        return 0;
-      }
-      await g.hooks.showMap?.(g.s.level === 0xff);
-      await restoreView(g);
-      return 0;
+      return mapCommand(g);
     case WAIT: {
       const { waitInTown } = await import('./cmds.ts');
       await waitInTown(g);

@@ -236,7 +236,7 @@ const LETTERS: Page[] = [
       '  player, who alone',
       '  acts in a fight;',
       '  0: none',
-      'W, in a fight:',
+      'W: map; in a fight,',
       '  switch arms',
       '[, ]: the next',
       '  target, at a',

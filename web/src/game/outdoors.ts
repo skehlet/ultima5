@@ -331,7 +331,12 @@ export async function nextCommand(g: Game): Promise<number> {
     // the command prompt's, as it is on foot - B the space bar's "Sheets in irons!", A the menu, X Cast, Y Look,
     // Start the Pause menu - where a button went on to the commands as a key none knew ("What?"), the ship sailing on.
     key = raw === 0 ? 0 : asPad(g, raw);
-    const prompts = key >= 0x100 || key === K.Escape || (g.options.input === 'controller' && (key === K.Enter || key === K.Tab));
+    // (And Classic's W, the Map - this fork's - which the command prompt opens, the ship sailing on after.)
+    const prompts =
+      key >= 0x100 ||
+      key === K.Escape ||
+      (g.options.input === 'controller' && (key === K.Enter || key === K.Tab)) ||
+      (g.options.input === 'letters' && (key === 0x57 || key === 0x77));
     if (prompts) {
       queueKeys(key);
       return getCommandKey(g, 'outdoors');
