@@ -291,7 +291,11 @@ export function letteredChoices(g: Game): { letter: number; label: string }[] {
   // A wine list: "a) Rose.......18", line after line with no break between them, the price at the end of each.
   const wines = [...g.saidSince.matchAll(/([a-z])\)\s*([A-Za-z' ]+?)\.{2,}\s*(\d+)/g)];
   if (wines.length >= 2) return wines.map((m) => ({ letter: m[1].toUpperCase().charCodeAt(0), label: `${m[2]} ${m[3]}` }));
-  const lines = g.said.split('\n');
+  // A ware's line that filled the log's width ended with no break printed (the cursor wrapped), so the next ran on from
+  // it ("b...Magic Shieldc...Chain Mail"): such a line parted again at each ware's letter.
+  const lines = g.said
+    .split('\n')
+    .flatMap((l) => (/^\s*[A-Za-z]\.{3,}/.test(l) ? l.replace(/(?<=\S)(?=[A-Za-z]\.{3,})/g, '\n').split('\n') : [l]));
   let end = lines.length - 1;
   // Back over the question that follows the list ("Thy interest?"), a few lines at most.
   let skipped = 0;

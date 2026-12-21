@@ -435,6 +435,9 @@ function keepSaid(g: Game, hidden: string): void {
  * With a controller the list is the menu's, kept for it and printed nowhere, whatever the Dialog setting.
  */
 export function logOnly(g: Game, print: () => void): void {
+  // A list is no echo of the choice before it: its letters stay letters ("b...Sling", not the "Buy" just chosen,
+  // where the merchant printed that word itself and the choice was never echoed).
+  g.lastPick = null;
   const v = visits.get(g);
   if (!v) {
     if (g.options.input !== 'controller') return print();
