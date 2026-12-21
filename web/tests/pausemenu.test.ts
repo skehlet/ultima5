@@ -286,6 +286,7 @@ describe('the Pause menu, Gameplay and Settings', () => {
       'Interface',
       'Input',
       'Keyboard',
+      'Talk menu',
       'Auto Pause',
       'Rules',
       'Snap attacks',
@@ -293,7 +294,16 @@ describe('the Pause menu, Gameplay and Settings', () => {
       'Max input',
       'Quick fights',
     ]);
-    expect(appearanceLines(g).map(name)).toEqual(['Back', 'Look', 'Status letters', 'Font', 'Dialog', 'Scanlines', 'Smooth motion']);
+    expect(appearanceLines(g).map(name)).toEqual([
+      'Back',
+      'Look',
+      'Status letters',
+      'Party in line',
+      'Font',
+      'Dialog',
+      'Scanlines',
+      'Smooth motion',
+    ]);
     expect(settingLines(g).map(name)).toEqual(['Back', 'Battery saver', 'Export saved game', 'Import saved game', 'Enhanced Edition']);
     // At the title there is no Pause menu: Settings holds Audio, Gameplay and Appearance.
     expect(settingLines(g, true).map(name)).toEqual(expect.arrayContaining(['Audio', 'Gameplay', 'Appearance']));

@@ -131,6 +131,10 @@ export function newGame(seed = 1234): { g: Game; p: FakePlatform } {
   g.options.input = 'letters';
   // And read what is said in the log, as 1988 had it: a test of the Dialog setting's panel (speech.ts) says so itself.
   g.options.dialog = 'log';
+  // Words and answers typed, not picked from the Talk menu's lists; the party's line drawn in towns, as the port had
+  // them before those settings: a test of either says so itself.
+  g.options.talkMenu = false;
+  g.options.partyLine = true;
   return { g, p };
 }
 

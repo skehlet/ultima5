@@ -1260,7 +1260,7 @@ export function appearanceLines(g: GameCore): Setting[] {
     {
       // The party's line in a settlement (settings.ts partyLine, this fork's): the Standard look's alone.
       label: `Party in line: ${onOff(o.partyLine)}`,
-      note: 'In towns, party members walk behind the leader. Off, the leader alone, as in 1988.',
+      note: 'In towns, the party walks behind the leader. Off, the leader alone.',
       enabled: o.tileSet === 'standard',
       act: () => void (o.partyLine = !o.partyLine),
     },
@@ -1392,7 +1392,7 @@ export function gameplayLines(g: GameCore): Setting[] {
           {
             // Talk menu (settings.ts talkMenu): Controller input always has the list, so it is Classic's alone.
             label: `Talk menu: ${onOff(o.input === 'controller' || o.talkMenu)}`,
-            note: 'Classic: talk and shops answered from lists, as with a controller. Off, all typed.',
+            note: 'Classic: talk and shops answered from lists. Off, all typed.',
             enabled: o.input === 'letters',
             act: () => void (o.talkMenu = !o.talkMenu),
           },
